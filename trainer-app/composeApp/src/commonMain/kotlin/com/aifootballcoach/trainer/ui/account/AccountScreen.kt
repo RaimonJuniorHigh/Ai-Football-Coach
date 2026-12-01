@@ -33,6 +33,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.aifootballcoach.trainer.data.AgeGroup
 import com.aifootballcoach.trainer.theme.CoachColors
 import com.aifootballcoach.trainer.ui.components.CoachBottomSheet
 import com.aifootballcoach.trainer.ui.components.CoachIcons
@@ -49,6 +50,7 @@ enum class AccountSheet { AssistantData, HandOver, DeleteData }
 @Composable
 fun AccountScreen(
     teamName: String,
+    ageGroup: AgeGroup? = AgeGroup.fromTeamName(teamName),
     squadSize: Int,
     openSheet: AccountSheet?,
     onOpenSheet: (AccountSheet?) -> Unit,
@@ -95,6 +97,8 @@ fun AccountScreen(
                 ValueRow("Rol", "Hoofdtrainer")
                 HorizontalDivider(color = CoachColors.Paper)
                 ValueRow("Team", "$teamName · $squadSize spelers")
+                HorizontalDivider(color = CoachColors.Paper)
+                ValueRow("Leeftijdscategorie", ageGroup?.label ?: "Niet gekozen")
                 HorizontalDivider(color = CoachColors.Paper)
                 ValueRow("Meldingen", "Komt later")
                 HorizontalDivider(color = CoachColors.Paper)
