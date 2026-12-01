@@ -16,7 +16,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.backhandler.BackHandler
 import androidx.compose.ui.unit.dp
 import com.aifootballcoach.trainer.data.Availability
 import com.aifootballcoach.trainer.data.greetingFor
@@ -24,6 +26,8 @@ import com.aifootballcoach.trainer.data.longLabel
 import com.aifootballcoach.trainer.data.now
 import com.aifootballcoach.trainer.data.TeamRepository
 import com.aifootballcoach.trainer.theme.CoachColors
+import com.aifootballcoach.trainer.ui.account.AccountScreen
+import com.aifootballcoach.trainer.ui.account.AccountSheet
 import com.aifootballcoach.trainer.ui.brief.BriefFlow
 import com.aifootballcoach.trainer.ui.components.CoachBottomBar
 import com.aifootballcoach.trainer.ui.components.Tab
@@ -38,6 +42,7 @@ import com.aifootballcoach.trainer.ui.squad.SquadScreen
 private val BottomBarSpace = 60.dp + 12.dp + 16.dp
 
 /** The signed-in app: tab content with the floating bottom bar on top. */
+@OptIn(ExperimentalComposeUiApi::class)
 @Composable
 fun MainShell(
     repository: TeamRepository,
@@ -48,6 +53,8 @@ fun MainShell(
     var openPlayerId by remember { mutableStateOf<String?>(null) }
     var briefOpen by remember { mutableStateOf(false) }
     var reviewOpen by remember { mutableStateOf(false) }
+    var accountOpen by remember { mutableStateOf(false) }
+    var accountSheet by remember { mutableStateOf<AccountSheet?>(null) }
     val players = remember { repository.players() }
     // Read again each time the shell is shown, so new drill results show up after closing a player.
     val needsYou = repository.needsYou()
@@ -88,6 +95,18 @@ fun MainShell(
         return
     }
 
+    if (accountOpen) {
+        BackHandler { if (accountSheet != null) accountSheet = null else accountOpen = false }
+        AccountScreen(
+            teamName = repository.loadTeam().name,
+            squadSize = players.size,
+            openSheet = accountSheet,
+            onOpenSheet = { accountSheet = it },
+            onBack = { accountOpen = false },
+        )
+        return
+    }
+
     openPlayerId?.let { playerId ->
         PlayerFlow(repository, startPlayerId = playerId, onClose = { openPlayerId = null })
         return
@@ -108,6 +127,7 @@ fun MainShell(
                 onReviewDraft = { reviewOpen = true },
                 onOpenAttention = { openPlayerId = it.player.id },
                 contentPadding = contentPadding,
+                onOpenAccount = { accountOpen = true },
             )
 
             Tab.Squad -> SquadScreen(

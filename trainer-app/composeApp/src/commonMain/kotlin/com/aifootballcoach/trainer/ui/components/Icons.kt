@@ -31,6 +31,13 @@ object CoachIcons {
         }
     }
 
+    val Person: ImageVector by lazy {
+        lineIcon("Person") {
+            circle(12f, 8f, 4f)
+            moveTo(4.5f, 20.5f); curveTo(4.5f, 15f, 19.5f, 15f, 19.5f, 20.5f)
+        }
+    }
+
     val Sparkle: ImageVector by lazy {
         lineIcon("Sparkle") {
             moveTo(12f, 3f); curveTo(12.8f, 8.5f, 15.5f, 11.2f, 21f, 12f)

@@ -21,6 +21,8 @@ import com.aifootballcoach.trainer.data.PitchSpace
 import com.aifootballcoach.trainer.data.SessionBrief
 import com.aifootballcoach.trainer.theme.CoachColors
 import com.aifootballcoach.trainer.theme.CoachTheme
+import com.aifootballcoach.trainer.ui.account.AccountScreen
+import com.aifootballcoach.trainer.ui.account.AccountSheet
 import com.aifootballcoach.trainer.ui.brief.BriefConditionsScreen
 import com.aifootballcoach.trainer.ui.brief.BriefFocusScreen
 import com.aifootballcoach.trainer.ui.brief.BriefWhoScreen
@@ -221,6 +223,19 @@ class ScreenSnapshotTest {
                     contentPadding = PaddingValues(0.dp),
                 )
             }
+        }
+    }
+
+    @Test
+    fun renderAccountScreens() {
+        snapshot("23-account") {
+            AccountScreen(teamName = "JO17-1", squadSize = 18, openSheet = null, onOpenSheet = {}, onBack = {})
+        }
+        snapshot("23-account-assistant-data") {
+            AccountScreen(teamName = "JO17-1", squadSize = 18, openSheet = AccountSheet.AssistantData, onOpenSheet = {}, onBack = {})
+        }
+        snapshot("23-account-delete") {
+            AccountScreen(teamName = "JO17-1", squadSize = 18, openSheet = AccountSheet.DeleteData, onOpenSheet = {}, onBack = {})
         }
     }
 
