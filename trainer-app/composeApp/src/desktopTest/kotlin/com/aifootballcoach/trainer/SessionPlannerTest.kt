@@ -1,5 +1,6 @@
 package com.aifootballcoach.trainer
 
+import com.aifootballcoach.trainer.data.AgeGroup
 import com.aifootballcoach.trainer.data.Intensity
 import com.aifootballcoach.trainer.data.PitchSpace
 import com.aifootballcoach.trainer.data.PlannedSession
@@ -66,5 +67,13 @@ class SessionPlannerTest {
             reasons = emptyMap(),
         )
         assertEquals(6, blocks.size)
+    }
+
+    @Test
+    fun drillsMatchTheAgeGroup() {
+        val young = SessionPlanner.blocksFor(brief(listOf("Kracht")), available = 10, reasons = emptyMap(), ageGroup = AgeGroup.JO9)
+        val old = SessionPlanner.blocksFor(brief(listOf("Kracht")), available = 10, reasons = emptyMap(), ageGroup = AgeGroup.JO17)
+        assertEquals("Bal afschermen", young[1].drill)
+        assertEquals("Duels in de cirkel", old[1].drill)
     }
 }

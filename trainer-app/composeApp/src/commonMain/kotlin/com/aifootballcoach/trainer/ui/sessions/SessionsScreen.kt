@@ -44,6 +44,7 @@ fun SessionsScreen(
     onNewSession: () -> Unit,
     onOpenUpcoming: (UpcomingSession) -> Unit,
     contentPadding: PaddingValues,
+    onOpenDrills: () -> Unit = {},
 ) {
     LazyColumn(
         contentPadding = contentPadding,
@@ -64,6 +65,21 @@ fun SessionsScreen(
                 ) {
                     Icon(CoachIcons.Plus, contentDescription = "Nieuwe training", tint = Color.White, modifier = Modifier.size(20.dp))
                 }
+            }
+            Spacer(Modifier.height(12.dp))
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(16.dp))
+                    .background(CoachColors.Card)
+                    .clickable(onClick = onOpenDrills)
+                    .padding(horizontal = 14.dp, vertical = 12.dp),
+            ) {
+                Icon(CoachIcons.Pitch, contentDescription = null, tint = CoachColors.Pitch, modifier = Modifier.size(20.dp))
+                Spacer(Modifier.width(12.dp))
+                Text("Oefeningen bekijken", style = MaterialTheme.typography.titleMedium.copy(fontSize = 15.sp), color = CoachColors.Ink, modifier = Modifier.weight(1f))
+                Icon(CoachIcons.ChevronRight, contentDescription = null, tint = CoachColors.Muted, modifier = Modifier.size(14.dp))
             }
             Spacer(Modifier.height(16.dp))
             SectionLabel("Komend")

@@ -38,6 +38,22 @@ object CoachIcons {
         }
     }
 
+    /** A small pitch seen from above, for drill cards. */
+    val Pitch: ImageVector by lazy {
+        lineIcon("Pitch") {
+            moveTo(4f, 3f); lineTo(20f, 3f); lineTo(20f, 21f); lineTo(4f, 21f); close()
+            moveTo(4f, 12f); lineTo(20f, 12f)
+            circle(12f, 12f, 3f)
+        }
+    }
+
+    val Search: ImageVector by lazy {
+        lineIcon("Search") {
+            circle(11f, 11f, 6f)
+            moveTo(15.5f, 15.5f); lineTo(20f, 20f)
+        }
+    }
+
     val Sparkle: ImageVector by lazy {
         lineIcon("Sparkle") {
             moveTo(12f, 3f); curveTo(12.8f, 8.5f, 15.5f, 11.2f, 21f, 12f)

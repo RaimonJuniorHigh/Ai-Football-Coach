@@ -24,11 +24,15 @@ import com.aifootballcoach.trainer.data.Availability
 import com.aifootballcoach.trainer.data.greetingFor
 import com.aifootballcoach.trainer.data.longLabel
 import com.aifootballcoach.trainer.data.now
+import com.aifootballcoach.trainer.data.LibraryDrill
 import com.aifootballcoach.trainer.data.TeamRepository
+import com.aifootballcoach.trainer.data.ageGroup
 import com.aifootballcoach.trainer.theme.CoachColors
 import com.aifootballcoach.trainer.ui.account.AccountScreen
 import com.aifootballcoach.trainer.ui.account.AccountSheet
 import com.aifootballcoach.trainer.ui.brief.BriefFlow
+import com.aifootballcoach.trainer.ui.drills.DrillFilter
+import com.aifootballcoach.trainer.ui.drills.DrillsScreen
 import com.aifootballcoach.trainer.ui.components.CoachBottomBar
 import com.aifootballcoach.trainer.ui.components.Tab
 import com.aifootballcoach.trainer.ui.player.PlayerFlow
@@ -55,6 +59,9 @@ fun MainShell(
     var reviewOpen by remember { mutableStateOf(false) }
     var accountOpen by remember { mutableStateOf(false) }
     var accountSheet by remember { mutableStateOf<AccountSheet?>(null) }
+    var drillsOpen by remember { mutableStateOf(false) }
+    var drillFilter by remember { mutableStateOf(DrillFilter()) }
+    var openDrill by remember { mutableStateOf<LibraryDrill?>(null) }
     val players = remember { repository.players() }
     // Read again each time the shell is shown, so new drill results show up after closing a player.
     val needsYou = repository.needsYou()
@@ -107,6 +114,19 @@ fun MainShell(
         return
     }
 
+    if (drillsOpen) {
+        BackHandler { if (openDrill != null) openDrill = null else drillsOpen = false }
+        DrillsScreen(
+            ageGroup = repository.loadTeam().ageGroup,
+            filter = drillFilter,
+            onFilterChange = { drillFilter = it },
+            openDrill = openDrill,
+            onOpenDrill = { openDrill = it },
+            onBack = { drillsOpen = false },
+        )
+        return
+    }
+
     openPlayerId?.let { playerId ->
         PlayerFlow(repository, startPlayerId = playerId, onClose = { openPlayerId = null })
         return
@@ -152,6 +172,7 @@ fun MainShell(
                     }
                 },
                 contentPadding = contentPadding,
+                onOpenDrills = { drillsOpen = true },
             )
         }
 
