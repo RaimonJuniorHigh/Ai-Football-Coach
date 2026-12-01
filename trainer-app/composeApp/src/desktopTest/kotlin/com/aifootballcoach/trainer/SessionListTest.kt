@@ -1,6 +1,12 @@
 package com.aifootballcoach.trainer
 
 import com.aifootballcoach.trainer.data.SessionDraft
+import com.aifootballcoach.trainer.ui.sessions.startMinutes
+import com.aifootballcoach.trainer.data.Intensity
+import com.aifootballcoach.trainer.data.PitchSpace
+import com.aifootballcoach.trainer.data.PlannedSession
+import com.aifootballcoach.trainer.data.SessionBrief
+import com.aifootballcoach.trainer.data.SessionPlanner
 import com.aifootballcoach.trainer.data.Team
 import com.aifootballcoach.trainer.data.Weekday
 import com.aifootballcoach.trainer.ui.sessions.SessionLists
@@ -53,5 +59,28 @@ class SessionListTest {
     fun noTrainingDaysMeansNoUpcoming() {
         val list = SessionLists.build(today, team.copy(trainingDays = emptySet()), draft = null, sent = emptyList())
         assertTrue(list.upcoming.isEmpty())
+    }
+
+    @Test
+    fun sentAndPastRowsCarryTheirSession() {
+        val sent = session(LocalDate(2026, 11, 19), "Verdedigen", sentTo = 14)
+        val past = session(LocalDate(2026, 11, 17), "Afwerken", sentTo = 12)
+        val list = SessionLists.build(today, team, draft = null, sent = listOf(sent, past))
+        assertEquals(sent, list.upcoming[0].session)
+        assertEquals(null, list.upcoming[1].session)
+        assertEquals(past, list.past.single().session)
+    }
+
+    @Test
+    fun blocksStartWhereTheOneBeforeEnded() {
+        val blocks = SessionPlanner.blocksFor(
+            SessionBrief(PlannedSession("Donderdag", "Do 19 nov", 90), emptySet(), listOf("Passen"), PitchSpace.Half, Intensity.Medium, ""),
+            available = 14,
+            reasons = emptyMap(),
+        )
+        val starts = startMinutes(blocks)
+        assertEquals(0, starts.first())
+        assertEquals(blocks.size, starts.size)
+        assertEquals(90, starts.last() + blocks.last().minutes)
     }
 }
