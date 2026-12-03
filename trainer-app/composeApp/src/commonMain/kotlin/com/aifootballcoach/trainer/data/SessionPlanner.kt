@@ -3,7 +3,7 @@ package com.aifootballcoach.trainer.data
 /**
  * Maakt de blokken van een concepttraining: een warming-up, één oefening per gekozen thema,
  * een partij en een cooling-down. Er zit nog geen assistent achter; de oefeningen komen uit
- * een vaste lijst per stat. Een eigen thema van de trainer krijgt een partijvorm met dat thema.
+ * de [DrillLibrary] en passen bij de leeftijd van het team. Een eigen thema van de trainer krijgt een partijvorm met dat thema.
  */
 object SessionPlanner {
     private const val WarmUpMinutes = 12
@@ -14,56 +14,17 @@ object SessionPlanner {
     /** Hoogstens drie thema's, anders worden de oefeningen te kort. */
     private const val MaxThemes = 3
 
-    private data class Drill(val name: String, val summary: String, val howItWorks: String)
-
-    private val drills = mapOf(
-        StatType.FINISHING to Drill(
-            "Afwerken na een kaats",
-            "3 tegen 2 op doel",
-            "Speel de bal in op de spits, die kaatst terug. Binnen zes seconden afronden, daarna wisselen.",
-        ),
-        StatType.PASSING to Drill(
-            "Rondo 5 tegen 2",
-            "Drie vakken, twee keer raken",
-            "Vijf spelers houden de bal rond, twee jagen. Wie de bal verliest, gaat erin.",
-        ),
-        StatType.DRIBBLING to Drill(
-            "1 tegen 1 op pionnendoeltjes",
-            "Aanvaller tegen verdediger, twee doeltjes",
-            "De aanvaller probeert door een van de twee pionnendoeltjes te dribbelen. Na elke poging wisselen.",
-        ),
-        StatType.DEFENDING to Drill(
-            "1 tegen 1 verdedigen in een strook",
-            "Smalle strook van 10 meter breed",
-            "De aanvaller start met de bal, de verdediger stuurt naar buiten. Bal veroveren of de lijn houden is een punt.",
-        ),
-        StatType.PACE to Drill(
-            "Sprintduels naar de bal",
-            "Twee spelers, één bal",
-            "De trainer speelt de bal weg, twee spelers sprinten erop af. Wie hem eerst heeft, mag op doel.",
-        ),
-        StatType.STAMINA to Drill(
-            "Intervalpartij 4 tegen 4",
-            "Vier rondes van drie minuten",
-            "Drie minuten volle bak spelen, één minuut rust. Vier rondes, daarna drinken.",
-        ),
-        StatType.STRENGTH to Drill(
-            "Duels in de cirkel",
-            "Twee spelers, één bal, kleine cirkel",
-            "Wie de bal tien seconden in de cirkel houdt, scoort. Schouder tegen schouder, geen duwen met de handen.",
-        ),
-        StatType.GOALKEEPING to Drill(
-            "Schoten vanaf de zestien",
-            "Keepers om de beurt, spelers schieten",
-            "Spelers schieten om de beurt vanaf de rand van de zestien. De keeper vangt of stompt weg en zet snel uit.",
-        ),
-    )
-
     /**
      * @param available hoeveel spelers er komen.
      * @param reasons per thema waarom het gekozen is, zoals bij de voorstellen in stap 2.
+     * @param ageGroup de leeftijdscategorie van het team; de oefeningen komen uit [DrillLibrary] en passen daarbij.
      */
-    fun blocksFor(brief: SessionBrief, available: Int, reasons: Map<String, String>): List<SessionBlock> {
+    fun blocksFor(
+        brief: SessionBrief,
+        available: Int,
+        reasons: Map<String, String>,
+        ageGroup: AgeGroup? = null,
+    ): List<SessionBlock> {
         val themes = brief.focus.take(MaxThemes)
         val drillMinutes = if (themes.isEmpty()) 0 else
             ((brief.session.minutes - WarmUpMinutes - GameMinutes - CoolDownMinutes) / themes.size).coerceAtLeast(MinDrillMinutes)
@@ -81,17 +42,16 @@ object SessionPlanner {
         )
 
         val themeBlocks = themes.mapIndexed { index, theme ->
-            val drill = StatType.entries.firstOrNull { it.label == theme }?.let { drills[it] }
-                ?: Drill("Partijvorm: $theme", "Klein veld, thema van de trainer", "Speel een partij waarin je let op: $theme. Stil leggen en uitleggen mag.")
+            val drill = StatType.entries.firstOrNull { it.label == theme }?.let { DrillLibrary.pick(it, ageGroup) }
             SessionBlock(
                 id = "theme-$index",
-                drill = drill.name,
-                summary = drill.summary,
+                drill = drill?.name ?: "Partijvorm: $theme",
+                summary = drill?.summary ?: "Klein veld, thema van de trainer",
                 minutes = drillMinutes,
                 intensity = brief.intensity,
                 space = brief.space,
                 players = available,
-                howItWorks = drill.howItWorks,
+                howItWorks = drill?.howItWorks ?: "Speel een partij waarin je let op: $theme. Stil leggen en uitleggen mag.",
                 why = listOfNotNull(reasons[theme] ?: "Thema dat je zelf koos", brief.notes.trim().takeIf { it.isNotEmpty() }),
             )
         }

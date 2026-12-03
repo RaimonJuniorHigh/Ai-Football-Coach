@@ -17,6 +17,8 @@ data class UpcomingSession(
     val title: String,
     val minutes: Int,
     val status: SessionStatus,
+    /** The draft or sent session on this day, if there is one. */
+    val session: SessionDraft? = null,
 )
 
 /** One row under "Eerder": a session that was sent and whose day has passed. */
@@ -24,6 +26,7 @@ data class PastSession(
     val date: LocalDate,
     val title: String,
     val players: Int?,
+    val session: SessionDraft? = null,
 )
 
 data class SessionList(val upcoming: List<UpcomingSession>, val past: List<PastSession>)
@@ -48,12 +51,13 @@ object SessionLists {
                     session.sentTo != null -> SessionStatus.Sent
                     else -> SessionStatus.Draft
                 },
+                session = session,
             )
         }
         val past = sent
             .filter { it.date != null && it.date < today }
             .sortedByDescending { it.date }
-            .map { PastSession(it.date!!, it.theme.ifBlank { "Training" }, it.sentTo) }
+            .map { PastSession(it.date!!, it.theme.ifBlank { "Training" }, it.sentTo, it) }
         return SessionList(upcoming, past)
     }
 }

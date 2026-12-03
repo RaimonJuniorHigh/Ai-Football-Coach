@@ -24,15 +24,21 @@ import com.aifootballcoach.trainer.data.Availability
 import com.aifootballcoach.trainer.data.greetingFor
 import com.aifootballcoach.trainer.data.longLabel
 import com.aifootballcoach.trainer.data.now
+import com.aifootballcoach.trainer.data.LibraryDrill
+import com.aifootballcoach.trainer.data.SessionDraft
 import com.aifootballcoach.trainer.data.TeamRepository
+import com.aifootballcoach.trainer.data.ageGroup
 import com.aifootballcoach.trainer.theme.CoachColors
 import com.aifootballcoach.trainer.ui.account.AccountScreen
 import com.aifootballcoach.trainer.ui.account.AccountSheet
 import com.aifootballcoach.trainer.ui.brief.BriefFlow
+import com.aifootballcoach.trainer.ui.drills.DrillFilter
+import com.aifootballcoach.trainer.ui.drills.DrillsScreen
 import com.aifootballcoach.trainer.ui.components.CoachBottomBar
 import com.aifootballcoach.trainer.ui.components.Tab
 import com.aifootballcoach.trainer.ui.player.PlayerFlow
 import com.aifootballcoach.trainer.ui.session.SessionReviewFlow
+import com.aifootballcoach.trainer.ui.sessions.SessionDetailScreen
 import com.aifootballcoach.trainer.ui.sessions.SessionLists
 import com.aifootballcoach.trainer.ui.sessions.SessionStatus
 import com.aifootballcoach.trainer.ui.sessions.SessionsScreen
@@ -55,6 +61,10 @@ fun MainShell(
     var reviewOpen by remember { mutableStateOf(false) }
     var accountOpen by remember { mutableStateOf(false) }
     var accountSheet by remember { mutableStateOf<AccountSheet?>(null) }
+    var drillsOpen by remember { mutableStateOf(false) }
+    var drillFilter by remember { mutableStateOf(DrillFilter()) }
+    var openDrill by remember { mutableStateOf<LibraryDrill?>(null) }
+    var openSession by remember { mutableStateOf<SessionDraft?>(null) }
     val players = remember { repository.players() }
     // Read again each time the shell is shown, so new drill results show up after closing a player.
     val needsYou = repository.needsYou()
@@ -107,6 +117,25 @@ fun MainShell(
         return
     }
 
+    openSession?.let { session ->
+        BackHandler { openSession = null }
+        SessionDetailScreen(session, onBack = { openSession = null })
+        return
+    }
+
+    if (drillsOpen) {
+        BackHandler { if (openDrill != null) openDrill = null else drillsOpen = false }
+        DrillsScreen(
+            ageGroup = repository.loadTeam().ageGroup,
+            filter = drillFilter,
+            onFilterChange = { drillFilter = it },
+            openDrill = openDrill,
+            onOpenDrill = { openDrill = it },
+            onBack = { drillsOpen = false },
+        )
+        return
+    }
+
     openPlayerId?.let { playerId ->
         PlayerFlow(repository, startPlayerId = playerId, onClose = { openPlayerId = null })
         return
@@ -148,10 +177,12 @@ fun MainShell(
                     when (session.status) {
                         SessionStatus.Draft -> reviewOpen = true
                         SessionStatus.Empty -> briefOpen = true
-                        SessionStatus.Sent -> Unit
+                        SessionStatus.Sent -> openSession = session.session
                     }
                 },
                 contentPadding = contentPadding,
+                onOpenDrills = { drillsOpen = true },
+                onOpenPast = { openSession = it.session },
             )
         }
 

@@ -22,7 +22,9 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.aifootballcoach.trainer.data.AgeGroup
 import com.aifootballcoach.trainer.data.Team
+import com.aifootballcoach.trainer.data.ageGroup
 import com.aifootballcoach.trainer.data.Weekday
 import com.aifootballcoach.trainer.theme.CoachColors
 import com.aifootballcoach.trainer.ui.components.FieldLabel
@@ -73,6 +75,29 @@ fun TeamSetupScreen(
                 modifier = Modifier.fillMaxWidth(),
             )
         }
+
+        Spacer(Modifier.height(20.dp))
+        FieldLabel("Leeftijdscategorie")
+        val ageGroup = team.ageGroup
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            AgeGroup.entries.forEach { group ->
+                ToggleChip(
+                    text = group.label,
+                    selected = group == ageGroup,
+                    onClick = { onTeamChange(team.copy(name = AgeGroup.applyTo(team.name, group))) },
+                )
+            }
+        }
+        Spacer(Modifier.height(6.dp))
+        Text(
+            "Zo passen de oefeningen bij de leeftijd van je spelers.",
+            style = MaterialTheme.typography.labelSmall,
+            color = CoachColors.Muted,
+            modifier = Modifier.padding(start = 4.dp),
+        )
 
         Spacer(Modifier.height(20.dp))
         FieldLabel("Trainingsdagen")

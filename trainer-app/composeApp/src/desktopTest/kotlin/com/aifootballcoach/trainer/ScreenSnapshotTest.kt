@@ -9,6 +9,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.aifootballcoach.trainer.data.SessionDraft
 import com.aifootballcoach.trainer.ui.components.CoachBottomBar
+import com.aifootballcoach.trainer.ui.sessions.SessionDetailScreen
 import com.aifootballcoach.trainer.ui.sessions.SessionLists
 import com.aifootballcoach.trainer.ui.sessions.SessionsScreen
 import kotlinx.datetime.LocalDate
@@ -23,7 +24,12 @@ import com.aifootballcoach.trainer.theme.CoachColors
 import com.aifootballcoach.trainer.theme.CoachTheme
 import com.aifootballcoach.trainer.ui.account.AccountScreen
 import com.aifootballcoach.trainer.ui.account.AccountSheet
+import com.aifootballcoach.trainer.data.AgeGroup
+import com.aifootballcoach.trainer.data.DrillLibrary
+import com.aifootballcoach.trainer.data.StatType
 import com.aifootballcoach.trainer.ui.brief.BriefConditionsScreen
+import com.aifootballcoach.trainer.ui.drills.DrillFilter
+import com.aifootballcoach.trainer.ui.drills.DrillsScreen
 import com.aifootballcoach.trainer.ui.brief.BriefFocusScreen
 import com.aifootballcoach.trainer.ui.brief.BriefWhoScreen
 import com.aifootballcoach.trainer.ui.brief.DraftingScreen
@@ -237,6 +243,33 @@ class ScreenSnapshotTest {
         snapshot("23-account-delete") {
             AccountScreen(teamName = "JO17-1", squadSize = 18, openSheet = AccountSheet.DeleteData, onOpenSheet = {}, onBack = {})
         }
+    }
+
+    @Test
+    fun renderDrillScreens() {
+        snapshot("09-drills") {
+            DrillsScreen(AgeGroup.JO17, DrillFilter(), onFilterChange = {}, openDrill = null, onOpenDrill = {}, onBack = {})
+        }
+        snapshot("09-drills-young-passing") {
+            DrillsScreen(AgeGroup.JO9, DrillFilter(stat = StatType.PASSING), onFilterChange = {}, openDrill = null, onOpenDrill = {}, onBack = {})
+        }
+        snapshot("09-drill-sheet") {
+            DrillsScreen(AgeGroup.JO17, DrillFilter(), onFilterChange = {}, openDrill = DrillLibrary.all.first(), onOpenDrill = {}, onBack = {})
+        }
+    }
+
+    @Test
+    fun renderSessionDetail() {
+        val brief = SessionBrief(
+            session = repository.nextSession(),
+            absentPlayerIds = setOf("4"),
+            focus = listOf("Verdedigen", "Passen"),
+            space = PitchSpace.Half,
+            intensity = Intensity.Medium,
+            notes = "",
+        )
+        val sent = repository.draftSession(brief).copy(sentTo = 14, date = LocalDate(2026, 11, 19))
+        snapshot("08-session-detail") { SessionDetailScreen(sent, onBack = {}) }
     }
 
     private fun snapshot(name: String, content: @Composable () -> Unit) {

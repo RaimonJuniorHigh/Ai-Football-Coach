@@ -103,6 +103,7 @@ class SupabaseTeamRepository(private val remote: SupabaseRemote) : TeamRepositor
                 brief = brief,
                 available = players.count { it.id !in brief.absentPlayerIds },
                 reasons = focusSuggestions().associate { it.title to it.reason },
+                ageGroup = team.ageGroup,
             ),
         ).also { draft = it }
 
