@@ -1,5 +1,8 @@
 package com.aifootballcoach.trainer.ui.home
 
+import androidx.compose.material3.minimumInteractiveComponentSize
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -50,6 +53,7 @@ fun TodayScreen(
     onReviewDraft: () -> Unit,
     onOpenAttention: (Attention) -> Unit,
     contentPadding: PaddingValues,
+    onOpenAccount: () -> Unit = {},
 ) {
     Column(
         Modifier
@@ -67,6 +71,17 @@ fun TodayScreen(
                     style = MaterialTheme.typography.headlineLarge.copy(fontSize = 22.sp, lineHeight = 26.sp),
                     color = CoachColors.Ink,
                 )
+            }
+            Box(
+                contentAlignment = Alignment.Center,
+                modifier = Modifier
+                    .minimumInteractiveComponentSize()
+                    .size(36.dp)
+                    .clip(CircleShape)
+                    .background(CoachColors.Chip)
+                    .clickable(onClick = onOpenAccount),
+            ) {
+                Icon(CoachIcons.Person, contentDescription = "Account en privacy", tint = CoachColors.Ink, modifier = Modifier.size(18.dp))
             }
         }
 
